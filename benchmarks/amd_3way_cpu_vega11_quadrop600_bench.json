@@ -1,0 +1,47 @@
+{
+  "experiment": "amd_3400ge_3way_cpu_vega11_quadrop600_unified_loop",
+  "date": "2026-12-06",
+  "hardware": {
+    "cpu": "AMD Ryzen 5 PRO 3400GE (4C/8T Zen+, 35W)",
+    "ram": "16 GB DDR4-2133 (13.92 GiB usable OS + 2 GB Vega 11 UMA)",
+    "igpu": "AMD Radeon Vega 11 Graphics (Vulkan1, 8,920 MiB heap, fp16=1, uma=1)",
+    "dgpu": "NVIDIA Quadro P600 (Vulkan0, 2,048 MiB GDDR5, 64.1 GB/s, uma=0)"
+  },
+  "stack": {
+    "model": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+    "loop_adapter": "minicpm5_loop_12_18_t2_jetson_stageb_v1.loopbin (L12..17, T=2, 34L)",
+    "f16_overlay": "ovl_set1_shexp20_27_bf16.f16ovl (+16 MiB promoted on Vulkan1)",
+    "think_budget": 700,
+    "flags": "-dev Vulkan1,Vulkan0 -ngl 99 -t 8 -b 256 -ub 128 -c 4096 -ctk q8_0 -ctv q8_0 -fa on -fit off -np 1 --no-mmap -ts 100,0 -ot blk.(24|25|26).ffn_.*_exps.weight=Vulkan0 -ot blk.27.ffn_.*_exps.weight=CPU"
+  },
+  "placement": {
+    "Vulkan1_AMD_Vega11": "blk.0..23 (100% Unified-Loop blk.12..17 + Set 1 F16 overlay + Loop adapter + KV cache)",
+    "Vulkan0_NVIDIA_QuadroP600": "blk.24..26 routed MoE experts (966 MiB / 2,048 MiB GDDR5, 50 C)",
+    "CPU_Ryzen3400GE": "blk.27 routed MoE experts (AVX2, 8 threads)"
+  },
+  "results": {
+    "cold_load_s": 39,
+    "p600_vram_used_mib": 966,
+    "p600_temp_c": 50,
+    "probes": [
+      {
+        "id": "arith_17x23",
+        "expected": "391",
+        "passed": true,
+        "pp_tok_s": 11.41,
+        "tg_tok_s": 10.37,
+        "tokens": 62,
+        "wall_s": 8.18
+      },
+      {
+        "id": "math_crt_808",
+        "expected": "808",
+        "passed": true,
+        "pp_tok_s": 14.59,
+        "tg_tok_s": 8.27,
+        "tokens": 626,
+        "wall_s": 79.11
+      }
+    ]
+  }
+}
